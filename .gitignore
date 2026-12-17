@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+data/
+.env
+.env.local
+.env*.local
+coverage/
+*.log
+.DS_Store
+tsconfig.tsbuildinfo
+
+# Keep local standalone experiments out of the CiteScope production Vercel repo
+event-portfolio/
+affiliate-holiday/
