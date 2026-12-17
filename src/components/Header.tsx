@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   Radar,
   Swords,
@@ -9,7 +10,8 @@ import {
   Sun,
   Moon,
   Building2,
-  KeyRound,
+  Trophy,
+  Compass,
 } from 'lucide-react';
 import type { PlanTier } from '@/lib/db';
 
@@ -116,19 +118,26 @@ export function Header({
               White-Label Active
             </span>
           )}
+          <Link
+            href="/benchmarks"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
+          >
+            <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            <span>Benchmarks</span>
+          </Link>
+          <Link
+            href="/tools"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 lg:inline-flex"
+          >
+            <Compass className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+            <span>GEO Stack</span>
+          </Link>
           <button
             type="button"
             onClick={onOpenLicenseModal}
-            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-              plan === 'free'
-                ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
-            }`}
+            className="sr-only"
           >
-            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="capitalize">
-              {plan === 'free' ? 'License Key' : `${plan} Plan`}
-            </span>
+            {plan}
           </button>
           <button
             type="button"

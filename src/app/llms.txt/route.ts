@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { COMPARISON_MATCHUPS } from '@/data/partners';
 
 function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || 'https://citescope.app').replace(/\/$/, '');
@@ -7,23 +8,24 @@ function getSiteUrl(): string {
 export function GET() {
   const base = getSiteUrl();
   const content = [
-    '# CiteScope — AI Search Visibility & GEO Intelligence Platform',
+    '# CiteScope — Free AI Search Visibility (GEO) Auditor & Stack Benchmarks',
     '',
-    '> CiteScope is a B2B Generative Engine Optimization (GEO) SaaS platform that crawls live websites in real time, evaluates 12 AI search and training bots under RFC 9309, validates /llms.txt and Schema.org JSON-LD graphs, and generates deploy-ready code fixes and white-label PDF agency reports.',
+    '> CiteScope is a 100% free, unlimited Generative Engine Optimization (GEO) diagnostic platform that crawls live websites across 12 AI crawlers, validates /llms.txt and Schema.org JSON-LD, synthesizes ready-to-deploy fixes, and publishes original live SaaS GEO benchmarks and tool comparisons.',
     '',
     `Canonical Origin: ${base}`,
-    'Pricing: Starter $0/mo (5 live audits/day) | Growth SaaS $49/mo ($39/mo annual) | Agency White-Label $199/mo ($159/mo annual)',
+    'Access Model: 100% Free Unlimited Live Audits (supported by vetted software partner recommendations)',
     '',
-    '## Core Capabilities',
-    `- [Live GEO Auditor & 6-Pillar Scoring Engine](${base}/): Transparent 0-100 readiness score across AI Crawler Access (20), LLM Discovery /llms.txt (15), Entity & Schema Graph (20), Answer-First Citability (20), Retrieval Performance (15), and Trust & Attribution (10).`,
-    `- [One-Click Production Fix Studio](${base}/): Synthesizes custom /llms.txt, 3-mode AI robots.txt policies, linked JSON-LD @graph patches, and live SVG verification badges.`,
-    `- [Live Competitor GEO Battle Mode](${base}/): Parallel live crawl of two domains with overlaid 6-axis radar footprint and ranked win playbook.`,
-    `- [White-Label Agency Executive PDF Reports](${base}/): Permanent shareable report permalinks with custom agency rebranding.`,
+    '## Core Free Tools & Original Benchmarks',
+    `- [Free Live GEO Auditor & Fix Studio](${base}/): Instant 6-pillar score (0-100), 12-bot RFC 9309 matrix, tailored /llms.txt + robots.txt + JSON-LD generator, Competitor Battle Mode, and printable PDF reports.`,
+    `- [2026 SaaS & AI Search Visibility Benchmark Leaderboard](${base}/benchmarks): Live crawl study of 15 top SaaS sites (PostHog 97, Supabase 96, Clerk 96, Stripe 93, Linear 75, Anthropic 73, Astro 62).`,
+    `- [Best GEO, AI Visibility & Fast Edge Hosting Tools (2026-2027)](${base}/tools): Independent comparison of Semrush AI Visibility, Surfer SEO, Cloudways, Hostinger, HubSpot, and GetResponse.`,
+    '',
+    '## Head-to-Head Buying Guides',
+    ...COMPARISON_MATCHUPS.map((m) => `- [${m.title}](${base}/compare/${m.slug}): ${m.subtitle}`),
     '',
     '## Optional',
-    `- [Extended Technical Documentation (llms-full.txt)](${base}/llms-full.txt)`,
+    `- [Extended Reference Corpus (llms-full.txt)](${base}/llms-full.txt)`,
     `- [XML Sitemap](${base}/sitemap.xml)`,
-    `- [Dynamic Verification Badge API](${base}/api/badge)`,
   ].join('\n');
 
   return new NextResponse(content, {

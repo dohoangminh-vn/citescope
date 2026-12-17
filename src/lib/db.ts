@@ -69,6 +69,16 @@ const SCHEMA_STATEMENTS = [
     audit_count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ip_hash, day_key)
   )`,
+  `CREATE TABLE IF NOT EXISTS partner_clicks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    clicked_at TEXT NOT NULL,
+    partner_slug TEXT NOT NULL,
+    partner_name TEXT NOT NULL,
+    placement TEXT NOT NULL,
+    source_host TEXT NOT NULL,
+    referrer TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_partner_clicks_slug ON partner_clicks (partner_slug, clicked_at DESC)`,
 ];
 
 let driverPromise: Promise<SqlDriver> | null = null;
@@ -337,4 +347,93 @@ export async function incrementDailyAuditCount(ipHash: string, dayKey: string): 
     [ipHash, dayKey]
   );
   return getDailyAuditCount(ipHash, dayKey);
+}
+
+export interface PartnerClickAnalytics {
+  totalClicks: number;
+  byPartner: Array<{
+    partnerSlug: string;
+    partnerName: string;
+    clicks: number;
+    lastClickedAt: string;
+  }>;
+  byPlacement: Array<{
+    placement: string;
+    clicks: number;
+  }>;
+  recentClicks: Array<{
+    id: number;
+    clickedAt: string;
+    partnerSlug: string;
+    partnerName: string;
+    placement: string;
+    sourceHost: string;
+  }>;
+}
+
+export async function recordPartnerClick(params: {
+  partnerSlug: string;
+  partnerName: string;
+  placement: string;
+  sourceHost: string;
+  referrer: string;
+}): Promise<void> {
+  const driver = await getDriver();
+  await driver.execute(
+    `INSERT INTO partner_clicks (clicked_at, partner_slug, partner_name, placement, source_host, referrer)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      new Date().toISOString(),
+      params.partnerSlug,
+      params.partnerName,
+      params.placement.slice(0, 64) || 'unknown',
+      params.sourceHost.slice(0, 128) || 'direct',
+      params.referrer.slice(0, 240) || 'direct',
+    ]
+  );
+}
+
+export async function getPartnerClickAnalytics(): Promise<PartnerClickAnalytics> {
+  const driver = await getDriver();
+  const totalRes = await driver.execute('SELECT COUNT(*) as total FROM partner_clicks');
+  const byPartnerRes = await driver.execute(
+    `SELECT partner_slug, partner_name, COUNT(*) as clicks, MAX(clicked_at) as last_clicked_at
+     FROM partner_clicks
+     GROUP BY partner_slug, partner_name
+     ORDER BY clicks DESC`
+  );
+  const byPlacementRes = await driver.execute(
+    `SELECT placement, COUNT(*) as clicks
+     FROM partner_clicks
+     GROUP BY placement
+     ORDER BY clicks DESC`
+  );
+  const recentRes = await driver.execute(
+    `SELECT id, clicked_at, partner_slug, partner_name, placement, source_host
+     FROM partner_clicks
+     ORDER BY id DESC
+     LIMIT 25`
+  );
+
+  return {
+    totalClicks: Number(totalRes.rows[0]?.total ?? 0),
+    byPartner: byPartnerRes.rows.map((r) => ({
+      partnerSlug: String(r.partner_slug),
+      partnerName: String(r.partner_name),
+      clicks: Number(r.clicks),
+      lastClickedAt: String(r.last_clicked_at),
+    })),
+    byPlacement: byPlacementRes.rows.map((r) => ({
+      placement: String(r.placement),
+      clicks: Number(r.clicks),
+    })),
+    recentClicks: recentRes.rows.map((r) => ({
+      id: Number(r.id),
+      clickedAt: String(r.clicked_at),
+      partnerSlug: String(r.partner_slug),
+      partnerName: String(r.partner_name),
+      placement: String(r.placement),
+      sourceHost: String(r.source_host),
+    })),
+  };
 }

@@ -186,6 +186,12 @@ export async function validateAndActivateLicenseKey(
 }
 
 export async function checkAuditQuota(request: Request): Promise<QuotaStatus> {
+  // Default to 100% Free Unlimited mode for maximum global viral & affiliate pull.
+  // Set CITESCOPE_ENFORCE_QUOTA=true in env vars if you ever re-enable daily free caps.
+  if (process.env.CITESCOPE_ENFORCE_QUOTA !== 'true') {
+    return { allowed: true, plan: 'free', used: 0, limit: null, remaining: null };
+  }
+
   const session = await getActiveSession();
   if (session.plan === 'growth' || session.plan === 'agency') {
     return { allowed: true, plan: session.plan, used: 0, limit: null, remaining: null };
@@ -207,6 +213,10 @@ export async function checkAuditQuota(request: Request): Promise<QuotaStatus> {
 }
 
 export async function consumeAuditQuota(request: Request): Promise<QuotaStatus> {
+  if (process.env.CITESCOPE_ENFORCE_QUOTA !== 'true') {
+    return { allowed: true, plan: 'free', used: 0, limit: null, remaining: null };
+  }
+
   const session = await getActiveSession();
   if (session.plan === 'growth' || session.plan === 'agency') {
     return { allowed: true, plan: session.plan, used: 0, limit: null, remaining: null };

@@ -25,6 +25,7 @@ import { CompetitorBattle } from './CompetitorBattle';
 import { HistoryDashboard } from './HistoryDashboard';
 import { MonetizationHub } from './MonetizationHub';
 import { LicenseModal } from './LicenseModal';
+import { RecommendedStack } from './RecommendedStack';
 
 type AuditSubTab = 'diagnostics' | 'bots' | 'fixstudio' | 'gemini';
 
@@ -254,10 +255,13 @@ export function CiteScopeWorkspace({
 
                 {/* Active Audit Sub-View */}
                 {auditSubTab === 'diagnostics' && (
-                  <DiagnosticBreakdown
-                    checks={activeReport.checks}
-                    pillars={activeReport.pillars}
-                  />
+                  <div className="space-y-6">
+                    <RecommendedStack report={activeReport} />
+                    <DiagnosticBreakdown
+                      checks={activeReport.checks}
+                      pillars={activeReport.pillars}
+                    />
+                  </div>
                 )}
                 {auditSubTab === 'bots' && <BotAccessMatrix robots={activeReport.robots} />}
                 {auditSubTab === 'fixstudio' && <FixStudio report={activeReport} />}
@@ -360,16 +364,22 @@ export function CiteScopeWorkspace({
             </span>
             <span>· Deterministic live crawler + optional Gemini 2.5 Flash enhancement</span>
           </div>
-          <div className="font-mono-tabular flex items-center gap-4">
-            <span>
-              Storage: {storageMode === 'turso-cloud' ? 'Turso Serverless' : 'Local SQLite'}
-            </span>
-            <span>·</span>
-            <span>SSRF Guard: Active</span>
-            <span>·</span>
+          <div className="font-mono-tabular flex flex-wrap items-center gap-4">
+            <a href="/benchmarks" className="hover:text-blue-600 hover:underline">
+              /benchmarks
+            </a>
+            <a href="/tools" className="hover:text-blue-600 hover:underline">
+              /tools
+            </a>
+            <a href="/partner-desk" className="hover:text-blue-600 hover:underline">
+              /partner-desk
+            </a>
             <a href="/llms.txt" className="hover:text-blue-600 hover:underline">
               /llms.txt
             </a>
+            <span>
+              Storage: {storageMode === 'turso-cloud' ? 'Turso Serverless' : 'Local SQLite'}
+            </span>
           </div>
         </div>
       </footer>
